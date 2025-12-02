@@ -40,7 +40,7 @@ def get_next_redirect_url(
     via the request.
     """
     redirect_to = get_request_param(request, redirect_field_name)
-    if redirect_to and not get_adapter().is_safe_url(redirect_to):
+    if redirect_to and (not get_adapter().is_safe_url(redirect_to) or redirect_to in app_settings.LOGIN_REDIRECT_IGNORE_NEXT):
         redirect_to = None
     return redirect_to
 
@@ -53,7 +53,7 @@ def get_login_redirect_url(
         # In order to be able to pass url getters around that depend
         # on e.g. the authenticated state.
         ret = url()
-    if not ret and not request.path in app_settings.LOGIN_REDIRECT_IGNORE_NEXT:
+    if not ret:
         ret = get_next_redirect_url(request, redirect_field_name=redirect_field_name)
     if not ret:
         if signup:

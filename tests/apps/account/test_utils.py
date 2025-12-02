@@ -152,3 +152,34 @@ def test_redirect_noreversematch(auth_client):
     # `NoReverseMatch`, resulting in 500s.
     resp = auth_client.post(reverse("account_logout") + "?next=badurlname")
     assert resp["location"] == "/badurlname"
+
+
+@pytest.mark.django_db
+def test_successful_login_redirects_to_next(client):
+    user = get_user_model().objects.create(username="john")
+    user.set_password("secret")
+    user.save()
+
+    response = client.post(
+        reverse("account_login") + "?next=/test/",
+        {"login": "john", "password": "secret"},
+    )
+
+    assert response.status_code == 302
+    assert response["Location"] == "/test/"
+
+
+@pytest.mark.django_db
+@override_settings(ACCOUNT_LOGIN_REDIRECT_IGNORE_NEXT={"/test/"})
+def test_successful_login_redirect_next_exempt(client):
+    user = get_user_model().objects.create(username="john")
+    user.set_password("secret")
+    user.save()
+
+    response = client.post(
+        reverse("account_login") + "?next=/test/",
+        {"login": "john", "password": "secret"},
+    )
+
+    assert response.status_code == 302
+    assert not response["Location"] == "/test/"
