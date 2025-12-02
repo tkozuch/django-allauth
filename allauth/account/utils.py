@@ -2,7 +2,6 @@ import unicodedata
 from collections import OrderedDict
 from typing import List, Optional
 
-from django.conf import settings
 from django.contrib.auth import REDIRECT_FIELD_NAME, get_user_model
 from django.db import models
 from django.db.models import Q
@@ -54,7 +53,7 @@ def get_login_redirect_url(
         # In order to be able to pass url getters around that depend
         # on e.g. the authenticated state.
         ret = url()
-    if not ret and not request.path in settings.LOGIN_REDIRECT_IGNORE_NEXT:
+    if not ret and not request.path in app_settings.LOGIN_REDIRECT_IGNORE_NEXT:
         ret = get_next_redirect_url(request, redirect_field_name=redirect_field_name)
     if not ret:
         if signup:
