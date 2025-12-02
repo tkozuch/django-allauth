@@ -2,6 +2,8 @@ import warnings
 from enum import Enum
 from typing import FrozenSet, Set, Union
 
+from django.urls import reverse_lazy
+
 
 class AppSettings:
     class AuthenticationMethod(str, Enum):
@@ -412,6 +414,10 @@ class AppSettings:
         their password.
         """
         return self._setting("LOGIN_ON_PASSWORD_RESET", False)
+
+    @property
+    def LOGIN_REDIRECT_IGNORE_NEXT(self):
+        return self._setting("LOGIN_REDIRECT_IGNORE_NEXT", {reverse_lazy("account_email_verification_sent")})
 
     @property
     def LOGOUT_REDIRECT_URL(self):

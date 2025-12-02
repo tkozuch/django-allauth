@@ -148,6 +148,8 @@ Login
   various login stages. This limits, for example, the time span that the
   2FA stage remains available.
 
+``ACCOUNT_LOGIN_REDIRECT_IGNORE_NEXT`` (default: { reverse_lazy('account_email_verification_sent') })
+  Set of paths to ignore in ``?next`` parameter when trying to establish login_redirect_url.
 
 Logout
 ******
